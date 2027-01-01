@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Подсветка салона</title>
+<style>
+:root{--bg:#eef0f4;--card:#fff;--ink:#171a22;--line:#d5d9e2;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#10131b;--card:#1a1f2b;--ink:#eef1f7;--line:#303748;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px system-ui,sans-serif}
+main{max-width:430px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:18px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.g{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.sw{height:56px}
+#glow{height:80px;border-radius:40px;transition:.3s}
+input[type=range]{width:100%;accent-color:var(--ink)}input[type=color]{width:100%;height:52px;border:0;padding:0;background:none}
+label{display:grid;gap:6px}
+</style></head><body><main>
+<button id="con">Подключить</button><div id="st">Не подключено</div>
+<div id="glow"></div>
+<div class="g g2"><button id="on">Включить</button><button id="off">Выключить</button></div>
+<div class="g" id="colors"></div>
+<label>Свой цвет<input type="color" id="pick"></label>
+<label>Яркость<input type="range" id="br" min="5" max="100"></label>
+<div class="g g2" id="fx"></div>
+<label>Скорость эффекта<input type="range" id="sp" min="1" max="10"></label>
+<button id="save">Сохранить сцену</button><div class="g g2" id="sc"></div>
+</main><script>
+const $=s=>document.querySelector(s);
+let s={on:true,c:'#3b82ff',br:80,fx:0,sp:4,sc:[]};
+try{Object.assign(s,JSON.parse(localStorage.getItem('cl')||'{}'))}catch(e){}
+let dev,ch,busy=false,next=null,t=0;
+const status=m=>$('#st').textContent=m;
+const hex=h=>h.match(/../g).map(x=>parseInt(x,16));
+const ON=hex('7E0404F00001FF00EF'),OFF=hex('7E0404000000FF00EF');
+async function send(bytes){
+  if(!ch)return;next=bytes;if(busy)return;busy=true;
+  try{while(next){const b=new Uint8Array(next);next=null;
+    if(ch.writeValueWithoutResponse)await ch.writeValueWithoutResponse(b);else await ch.writeValue(b);
+    await new Promise(r=>setTimeout(r,60))}}
+  catch(e){status('Ошибка отправки: '+e.message)}
+  busy=false}
+const rgb=c=>hex(c.slice(1));
+function color(v,k){send([0x7e,7,5,3,...v.map(x=>Math.round(x*k*s.br/100)),0x10,0xef])}
+function wheel(h){return [0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(255*(.5-.5*Math.max(-1,Math.min(k-3,9-k,1))))})}
+function apply(){if(!s.on)return;if(!s.fx)color(rgb(s.c),1)}
+function save(){try{localStorage.setItem('cl',JSON.stringify(s))}catch(e){}}
+function btn(text,active,fn,bg){const b=document.createElement('button');b.textContent=text;if(active)b.className='on';if(bg){b.style.background=bg;b.className+=' sw';b.ariaLabel=bg}b.onclick=()=>{fn();draw();apply()};return b}
+function draw(){
+  $('#colors').replaceChildren(...['#ff0000','#ff6000','#ffb000','#00ff00','#00ffff','#0000ff','#8000ff','#ffffff'].map(c=>btn('',s.c===c&&!s.fx,()=>{s.c=c;s.fx=0},c)));
+  $('#fx').replaceChildren(...['Ровный свет','Перелив','Дыхание'].map((n,i)=>btn(n,s.fx===i,()=>s.fx=i)));
+  $('#sc').replaceChildren(...s.sc.map((x,i)=>btn('Сцена '+(i+1),false,()=>{Object.assign(s,x);power(true)})));
+  $('#glow').style.background=s.c;$('#glow').style.opacity=s.on?.3+s.br*.007:.1;
+  $('#pick').value=s.c;$('#br').value=s.br;$('#sp').value=s.sp;save()}
+async function power(v){s.on=v;save();await send(v?ON:OFF)}
+async function link(){
+  status('Подключаюсь…');
+  const g=await dev.gatt.connect();
+  const sv=await g.getPrimaryService(0xfff0);
+  ch=await sv.getCharacteristic(0xfff3);
+  status('Подключено: '+(dev.name||'контроллер'));
+  await power(s.on);setTimeout(apply,300)}
+$('#con').onclick=async()=>{
+  if(!navigator.bluetooth)return status('Откройте эту страницу в браузере Bluefy');
+  try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xfff0]});
+    dev.addEventListener('gattserverdisconnected',()=>{ch=null;status('Связь потеряна. Нажмите «Подключить»')});
+    await link()}
+  catch(e){status('Не получилось: '+e.message)}};
+$('#on').onclick=async()=>{await power(true);draw();setTimeout(apply,200)};
+$('#off').onclick=async()=>{await power(false);draw()};
+$('#br').oninput=e=>{s.br=+e.target.value;draw();apply()};
+$('#sp').oninput=e=>{s.sp=+e.target.value;save()};
+$('#pick').oninput=e=>{s.c=e.target.value;s.fx=0;draw();apply()};
+$('#save').onclick=()=>{if(s.sc.length<6)s.sc.push({c:s.c,br:s.br,fx:s.fx,sp:s.sp});draw()};
+setInterval(()=>{if(!ch||!s.on||!s.fx)return;t+=s.sp;
+  if(s.fx===1)color(wheel((t*2)%360),1);else color(rgb(s.c),.55+.45*Math.sin(t/25))},150);
+draw();
+</script></body></html>
