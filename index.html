@@ -13,25 +13,40 @@ button:active{transform:scale(.96)}
 .on{border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,transparent)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #st{color:var(--mut);font-size:13px}#con{border-radius:99px;padding:10px 18px}
-.car{position:relative;width:132px;height:232px;margin:6px auto;border:2px solid var(--line);border-radius:60px 60px 36px 36px;background:var(--card);box-shadow:0 0 60px color-mix(in srgb,var(--c) 55%,transparent)}
-.car i{position:absolute;border-radius:12px;background:var(--line)}
-.car .l{background:var(--c);box-shadow:0 0 16px var(--c)}
-.dash{left:20px;right:20px;top:58px;height:6px}.door{left:9px;top:86px;width:6px;height:108px}.door.r{left:auto;right:9px}
-.seat{left:23px;top:94px;width:36px;height:42px}.seat.r{left:auto;right:23px}.back{left:23px;right:23px;top:150px;height:40px}
-.off .car{box-shadow:none}.off .car .l{background:var(--line);box-shadow:none}
+.car{display:block;width:100%;border-radius:24px}
+.led{stroke:var(--c);transition:stroke .2s}.off .led{stroke:transparent}
+#wheel{position:relative;width:230px;height:230px;margin:4px auto;border-radius:50%;touch-action:none;background:radial-gradient(closest-side,#fff,#fff0),conic-gradient(from 90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+#dot{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0008,0 3px 10px #0008;background:var(--c);pointer-events:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;display:grid;gap:16px}
 .g{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
-.sw{width:54px;height:54px;border-radius:50%;justify-self:center;border:0}
-.sw.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+#colors{display:flex;justify-content:space-between}
+.sw{width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--line)}
+.sw.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 label{display:grid;gap:10px;font-size:13px;color:var(--mut)}
 input[type=range]{-webkit-appearance:none;width:100%;height:10px;margin:6px 0;border-radius:9px;background:linear-gradient(90deg,var(--line),var(--c))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0006}
-input[type=color]{width:100%;height:44px;border:0;padding:0;background:none}
 </style></head><body><main>
 <div class="top"><div><b>Подсветка</b><div id="st">Не подключено</div></div><button id="con">Подключить</button></div>
-<div class="car"><i class="l dash"></i><i class="seat"></i><i class="seat r"></i><i class="back"></i><i class="l door"></i><i class="l door r"></i></div>
+<svg class="car" viewBox="0 0 360 230" role="img" aria-label="Передняя панель салона с подсветкой">
+<defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4e7ec"/><stop offset=".5" stop-color="#8b919d"/><stop offset="1" stop-color="#b9bec7"/></linearGradient>
+<filter id="b" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<rect width="360" height="230" rx="24" fill="#0c0e14"/>
+<path d="M22 12 H338 L356 76 Q180 60 4 76 Z" fill="#242a38"/>
+<path d="M0 84 Q180 64 360 84 V118 H0 Z" fill="#1d2029"/>
+<path d="M0 118 H360 V212 Q360 230 336 230 H24 Q0 230 0 212 Z" fill="#15171e"/>
+<path class="led" d="M0 128 Q30 112 62 118 L298 118 Q330 112 360 128" fill="none" stroke-width="12" filter="url(#b)"/>
+<path d="M0 113 Q30 97 62 103 L298 103 Q330 97 360 113 V128 Q330 112 298 118 L62 118 Q30 112 0 128 Z" fill="url(#m)"/>
+<path class="led" d="M0 128 Q30 112 62 118 L298 118 Q330 112 360 128" fill="none" stroke-width="3"/>
+<path d="M146 178 H220 L232 230 H134 Z" fill="#0b0c11" stroke="#333846"/>
+<rect x="128" y="84" width="118" height="78" rx="7" fill="#05060a" stroke="#454b5a" stroke-width="2"/>
+<rect x="137" y="93" width="34" height="60" rx="3" fill="#161b27"/><rect x="177" y="93" width="60" height="60" rx="3" fill="#1c2637"/>
+<path d="M181 145 L200 125 L214 130 L233 101" fill="none" stroke="#5c7fc0" stroke-width="2"/>
+<rect x="52" y="82" width="62" height="30" rx="5" fill="#05060a" stroke="#454b5a" stroke-width="2"/>
+<path d="M44 135 Q40 184 62 190 H110 Q132 184 128 135" fill="none" stroke="#3a3f4b" stroke-width="13" stroke-linecap="round"/>
+<path d="M46 160 H126" stroke="#3a3f4b" stroke-width="10"/><rect x="69" y="147" width="34" height="28" rx="11" fill="#2a2e38"/>
+</svg>
 <div class="g g2"><button id="on">Включить</button><button id="off">Выключить</button></div>
-<div class="card"><div class="g" id="colors"></div><label>Свой цвет<input type="color" id="pick"></label><label>Яркость<input type="range" id="br" min="5" max="100"></label></div>
+<div class="card"><div id="wheel" role="application" aria-label="Цветовой круг"><i id="dot"></i></div><div id="colors"></div><label>Яркость<input type="range" id="br" min="5" max="100"></label></div>
 <div class="card"><div class="g g3" id="fx"></div><label>Скорость эффекта<input type="range" id="sp" min="1" max="10"></label></div>
 <div class="card"><button id="save">＋ Сохранить сцену</button><div class="g g2" id="sc"></div></div>
 </main><script>
@@ -60,7 +75,7 @@ function draw(){
   $('#fx').replaceChildren(...['Ровный свет','Перелив','Дыхание'].map((n,i)=>btn(n,s.fx===i,()=>s.fx=i)));
   $('#sc').replaceChildren(...s.sc.map((x,i)=>btn('Сцена '+(i+1),false,()=>{Object.assign(s,x);power(true)})));
   document.documentElement.style.setProperty('--c',s.c);document.body.classList.toggle('off',!s.on);$('#on').className=s.on?'on':'';$('#off').className=s.on?'':'on';
-  $('#pick').value=s.c;$('#br').value=s.br;$('#sp').value=s.sp;save()}
+  place();$('#br').value=s.br;$('#sp').value=s.sp;save()}
 async function power(v){s.on=v;save();await send(v?ON:OFF)}
 async function link(){
   status('Подключаюсь…');
@@ -84,7 +99,15 @@ $('#on').onclick=async()=>{await power(true);draw();setTimeout(apply,200)};
 $('#off').onclick=async()=>{await power(false);draw()};
 $('#br').oninput=e=>{s.br=+e.target.value;draw();apply()};
 $('#sp').oninput=e=>{s.sp=+e.target.value;save()};
-$('#pick').oninput=e=>{s.c=e.target.value;s.fx=0;draw();apply()};
+function place(){const [r,g,b]=rgb(s.c),mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);
+  const a=(!d?0:mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4)*Math.PI/3,q=mx?d/mx*50:0;
+  $('#dot').style.left=50+q*Math.cos(a)+'%';$('#dot').style.top=50+q*Math.sin(a)+'%'}
+function pick(e){const o=$('#wheel').getBoundingClientRect(),x=(e.clientX-o.left)/o.width*2-1,y=(e.clientY-o.top)/o.height*2-1;
+  const q=Math.min(1,Math.hypot(x,y)),a=(Math.atan2(y,x)*3/Math.PI+6)%6;
+  s.c='#'+[5,3,1].map(n=>{const k=(n+a)%6;return Math.round(255*(1-q*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0')}).join('');
+  s.fx=0;draw();apply()}
+$('#wheel').onpointerdown=e=>{$('#wheel').setPointerCapture(e.pointerId);pick(e)};
+$('#wheel').onpointermove=e=>{if($('#wheel').hasPointerCapture(e.pointerId))pick(e)};
 $('#save').onclick=()=>{if(s.sc.length<6)s.sc.push({c:s.c,br:s.br,fx:s.fx,sp:s.sp});draw()};
 setInterval(()=>{if(!ch||!s.on||!s.fx)return;t+=s.sp;
   if(s.fx===1)color(wheel((t*2)%360),1);else color(rgb(s.c),.55+.45*Math.sin(t/25))},150);
