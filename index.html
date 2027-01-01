@@ -3,26 +3,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Подсветка салона</title>
 <style>
-:root{--bg:#eef0f4;--card:#fff;--ink:#171a22;--line:#d5d9e2;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#10131b;--card:#1a1f2b;--ink:#eef1f7;--line:#303748;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px system-ui,sans-serif}
-main{max-width:430px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:18px}
-button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.on{box-shadow:inset 0 0 0 2px var(--ink)}
-.g{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.sw{height:56px}
-#glow{height:80px;border-radius:40px;transition:.3s}
-input[type=range]{width:100%;accent-color:var(--ink)}input[type=color]{width:100%;height:52px;border:0;padding:0;background:none}
-label{display:grid;gap:6px}
+:root{--c:#3b82ff;--bg:#080a10;--card:#ffffff0d;--ink:#f2f4fa;--mut:#8e96a8;--line:#ffffff1a;color-scheme:dark}
+@media(prefers-color-scheme:light){:root{--bg:#eef0f5;--card:#fff;--ink:#141824;--mut:#626a7b;--line:#0000001a;color-scheme:light}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px -apple-system,system-ui,sans-serif;background:radial-gradient(120% 55% at 50% 0,color-mix(in srgb,var(--c) 32%,transparent),transparent),var(--bg);transition:.3s}
+main{max-width:430px;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+button{font:600 15px -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;transition:.15s}
+button:active{transform:scale(.96)}
+.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,transparent)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#st{color:var(--mut);font-size:13px}#con{border-radius:99px;padding:10px 18px}
+.car{position:relative;width:132px;height:232px;margin:6px auto;border:2px solid var(--line);border-radius:60px 60px 36px 36px;background:var(--card);box-shadow:0 0 60px color-mix(in srgb,var(--c) 55%,transparent)}
+.car i{position:absolute;border-radius:12px;background:var(--line)}
+.car .l{background:var(--c);box-shadow:0 0 16px var(--c)}
+.dash{left:20px;right:20px;top:58px;height:6px}.door{left:9px;top:86px;width:6px;height:108px}.door.r{left:auto;right:9px}
+.seat{left:23px;top:94px;width:36px;height:42px}.seat.r{left:auto;right:23px}.back{left:23px;right:23px;top:150px;height:40px}
+.off .car{box-shadow:none}.off .car .l{background:var(--line);box-shadow:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;display:grid;gap:16px}
+.g{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.sw{width:54px;height:54px;border-radius:50%;justify-self:center;border:0}
+.sw.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+label{display:grid;gap:10px;font-size:13px;color:var(--mut)}
+input[type=range]{-webkit-appearance:none;width:100%;height:10px;margin:6px 0;border-radius:9px;background:linear-gradient(90deg,var(--line),var(--c))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0006}
+input[type=color]{width:100%;height:44px;border:0;padding:0;background:none}
 </style></head><body><main>
-<button id="con">Подключить</button><div id="st">Не подключено</div>
-<div id="glow"></div>
+<div class="top"><div><b>Подсветка</b><div id="st">Не подключено</div></div><button id="con">Подключить</button></div>
+<div class="car"><i class="l dash"></i><i class="seat"></i><i class="seat r"></i><i class="back"></i><i class="l door"></i><i class="l door r"></i></div>
 <div class="g g2"><button id="on">Включить</button><button id="off">Выключить</button></div>
-<div class="g" id="colors"></div>
-<label>Свой цвет<input type="color" id="pick"></label>
-<label>Яркость<input type="range" id="br" min="5" max="100"></label>
-<div class="g g2" id="fx"></div>
-<label>Скорость эффекта<input type="range" id="sp" min="1" max="10"></label>
-<button id="save">Сохранить сцену</button><div class="g g2" id="sc"></div>
+<div class="card"><div class="g" id="colors"></div><label>Свой цвет<input type="color" id="pick"></label><label>Яркость<input type="range" id="br" min="5" max="100"></label></div>
+<div class="card"><div class="g g3" id="fx"></div><label>Скорость эффекта<input type="range" id="sp" min="1" max="10"></label></div>
+<div class="card"><button id="save">＋ Сохранить сцену</button><div class="g g2" id="sc"></div></div>
 </main><script>
 const $=s=>document.querySelector(s);
 let s={on:true,c:'#3b82ff',br:80,fx:0,sp:4,sc:[]};
@@ -48,7 +59,7 @@ function draw(){
   $('#colors').replaceChildren(...['#ff0000','#ff6000','#ffb000','#00ff00','#00ffff','#0000ff','#8000ff','#ffffff'].map(c=>btn('',s.c===c&&!s.fx,()=>{s.c=c;s.fx=0},c)));
   $('#fx').replaceChildren(...['Ровный свет','Перелив','Дыхание'].map((n,i)=>btn(n,s.fx===i,()=>s.fx=i)));
   $('#sc').replaceChildren(...s.sc.map((x,i)=>btn('Сцена '+(i+1),false,()=>{Object.assign(s,x);power(true)})));
-  $('#glow').style.background=s.c;$('#glow').style.opacity=s.on?.3+s.br*.007:.1;
+  document.documentElement.style.setProperty('--c',s.c);document.body.classList.toggle('off',!s.on);$('#on').className=s.on?'on':'';$('#off').className=s.on?'':'on';
   $('#pick').value=s.c;$('#br').value=s.br;$('#sp').value=s.sp;save()}
 async function power(v){s.on=v;save();await send(v?ON:OFF)}
 async function link(){
@@ -58,12 +69,17 @@ async function link(){
   ch=await sv.getCharacteristic(0xfff3);
   status('Подключено: '+(dev.name||'контроллер'));
   await power(s.on);setTimeout(apply,300)}
+function bind(d){dev=d;d.addEventListener('gattserverdisconnected',lost)}
+async function lost(){ch=null;
+  for(let i=1;i<=5&&!ch;i++){status('Связь потеряна, переподключаюсь ('+i+')…');
+    await new Promise(r=>setTimeout(r,i*1500));if(ch)return;try{await link()}catch(e){}}
+  if(!ch)status('Не удалось. Нажмите «Подключить»')}
 $('#con').onclick=async()=>{
   if(!navigator.bluetooth)return status('Откройте эту страницу в браузере Bluefy');
-  try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xfff0]});
-    dev.addEventListener('gattserverdisconnected',()=>{ch=null;status('Связь потеряна. Нажмите «Подключить»')});
-    await link()}
+  try{bind(await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xfff0]}));await link()}
   catch(e){status('Не получилось: '+e.message)}};
+(async()=>{try{const d=(await navigator.bluetooth.getDevices()).find(x=>(x.name||'').startsWith('YT'));
+  if(d){bind(d);await link()}}catch(e){status('Нажмите «Подключить»')}})();
 $('#on').onclick=async()=>{await power(true);draw();setTimeout(apply,200)};
 $('#off').onclick=async()=>{await power(false);draw()};
 $('#br').oninput=e=>{s.br=+e.target.value;draw();apply()};
